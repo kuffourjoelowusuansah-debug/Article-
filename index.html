@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Personal Journal</title>
+    <style>
+        :root { --primary: #2d3436; --accent: #0984e3; --bg: #f9f9f9; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--primary); line-height: 1.6; margin: 0; }
+        header { background: white; padding: 2rem; text-align: center; border-bottom: 2px solid #eee; }
+        .container { max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+        
+        /* Editor Styles */
+        .editor { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 3rem; }
+        input, textarea { width: 100%; margin-bottom: 1rem; padding: 0.8rem; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { background: var(--accent); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        button:hover { opacity: 0.9; }
+
+        /* Article List Styles */
+        .article { background: white; padding: 2rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 5px solid var(--accent); }
+        .article h2 { margin-top: 0; }
+        .article small { color: #888; }
+        .delete-btn { background: #ff7675; margin-top: 1rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Personal Publishing Hub</h1>
+</header>
+
+<div class="container">
+    <div class="editor">
+        <h3>Create New Article</h3>
+        <input type="text" id="title" placeholder="Article Title...">
+        <textarea id="content" rows="6" placeholder="Write your thoughts here..."></textarea>
+        <button onclick="publishArticle()">Publish Now</button>
+    </div>
+
+    <div id="feed">
+        <h3>Recent Articles</h3>
+        <div id="articlesList"></div>
+    </div>
+</div>
+
+<script>
+    const articlesList = document.getElementById('articlesList');
+
+    // Load articles on start
+    window.onload = displayArticles;
+
+    function publishArticle() {
+        const title = document.getElementById('title').value;
+        const content = document.getElementById('content').value;
+        const date = new Date().toLocaleDateString();
+
+        if(!title || !content) return alert("Please fill in both fields!");
+
+        const article = { title, content, date, id: Date.now() };
+        
+        // Save to LocalStorage
+        let articles = JSON.parse(localStorage.getItem('myArticles') || '[]');
+        articles.unshift(article);
+        localStorage.setItem('myArticles', JSON.stringify(articles));
+
+        // Reset fields & Refresh
+        document.getElementById('title').value = '';
+        document.getElementById('content').value = '';
+        displayArticles();
+    }
+
+    function displayArticles() {
+        let articles = JSON.parse(localStorage.getItem('myArticles') || '[]');
+        articlesList.innerHTML = articles.map(post => `
+            <div class="article">
+                <small>${post.date}</small>
+                <h2>${post.title}</h2>
+                <p>${post.content}</p>
+                <button class="delete-btn" onclick="deleteArticle(${post.id})">Delete</button>
+            </div>
+        `).join('');
+    }
+
+    function deleteArticle(id) {
+        let articles = JSON.parse(localStorage.getItem('myArticles'));
+        articles = articles.filter(p => p.id !== id);
+        localStorage.setItem('myArticles', JSON.stringify(articles));
+        displayArticles();
+    }
+</script>
+
+</body>
+</html>
